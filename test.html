@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head><title>Index.html Verification Test</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f2f5;padding:40px;max-width:800px;margin:0 auto}
+h1{color:#4f46e5;margin-bottom:20px}
+pre{background:#fff;padding:16px;border-radius:8px;border:1px solid #e2e8f0;overflow-x:auto}
+.pass{color:#10b981;font-weight:bold}
+.fail{color:#ef4444;font-weight:bold}
+.summary{margin-top:20px;padding:16px;border-radius:8px;font-weight:bold}
+.summary.all-pass{background:#ecfdf5;color:#065f46;border:1px solid #10b981}
+.summary.has-fail{background:#fef2f2;color:#991b1b;border:1px solid #ef4444}
+</style>
+</head>
+<body>
+<h1>index.html Verification</h1>
+<div id="results"></div>
+<script>
+var results = [];
+function check(name, pass) {
+  results.push({name:name, pass:pass});
+  var div = document.createElement('div');
+  div.innerHTML = '<span class="'+(pass?'pass':'fail')+'">'+(pass?'PASS':'FAIL')+'</span> - ' + name;
+  document.getElementById('results').appendChild(div);
+}
+
+// Use fetch to load index.html
+fetch('index.html').then(function(r){return r.text()}).then(function(html){
+  check('File loads successfully', true);
+  check('Has <!DOCTYPE html>', html.includes('<!DOCTYPE html>'));
+  check('Has loading screen (#loader)', html.includes('id="loader"'));
+  check('Has loader.hide class', html.includes('loader.hide'));
+  check('Has loader.hidden class', html.includes('loader.hidden'));
+  check('Uses display:none for loader hide', html.includes('.hidden{display:none}'));
+  check('Has login page (#loginPage)', html.includes('id="loginPage"'));
+  check('Uses <div> for login (not <section>)', html.includes('<div id="loginPage"'));
+  check('Has inline style on login with !important', html.includes('display:flex!important'));
+  check('No old #loading-screen', !html.includes('#loading-screen'));
+  check('No old <section id="page-login">', !html.includes('<section id="page-login"'));
+  check('Has dashboard (appContainer)', html.includes('appContainer'));
+  check('Has sidebar', html.includes('class="sidebar"'));
+  check('Has header', html.includes('class="header"'));
+  check('Has admin overview section', html.includes('section-admin-overview'));
+  check('Has admin students section', html.includes('section-admin-students'));
+  check('Has admin teachers section', html.includes('section-admin-teachers'));
+  check('Has admin classes section', html.includes('section-admin-classes'));
+  check('Has admin subjects section', html.includes('section-admin-subjects'));
+  check('Has admin analytics section', html.includes('section-admin-analytics'));
+  check('Has admin reports section', html.includes('section-admin-reports'));
+  check('Has admin notifications section', html.includes('section-admin-notifications'));
+  check('Has teacher classes section', html.includes('section-teacher-classes'));
+  check('Has teacher upload marks section', html.includes('section-teacher-upload-marks'));
+  check('Has teacher edit marks section', html.includes('section-teacher-edit-marks'));
+  check('Has teacher remarks section', html.includes('section-teacher-remarks'));
+  check('Has teacher performance section', html.includes('section-teacher-performance'));
+  check('Has teacher notifications section', html.includes('section-teacher-notifications'));
+  check('Has student results section', html.includes('section-student-results'));
+  check('Has student download section', html.includes('section-student-download'));
+  check('Has student rankings section', html.includes('section-student-rankings'));
+  check('Has student notifications section', html.includes('section-student-notifications'));
+  check('Has student attendance section', html.includes('section-student-attendance'));
+  check('Has student modal', html.includes('studentModal'));
+  check('Has teacher modal', html.includes('teacherModal'));
+  check('Has class modal', html.includes('classModal'));
+  check('Has subject modal', html.includes('subjectModal'));
+  check('Has forgot password modal', html.includes('forgotPasswordModal'));
+  check('Has login script', html.includes('loginForm.addEventListener'));
+  check('Has loader hide script', html.includes('document.getElementById("loader")'));
+  check('Has loginPage in script (not page-login)', html.includes("getElementById('loginPage')"));
+  check('Has charts (initCharts)', html.includes('initCharts'));
+  check('Has download PDF button', html.includes('downloadPdfBtn'));
+  check('Has logout function', html.includes('function logout()'));
+  check('Has dark mode toggle', html.includes('darkModeToggle'));
+  check('Has role tabs', html.includes('roleTabs'));
+  check('Has login form', html.includes('<form id="loginForm"'));
+  check('Has stats-grid (dashboard stats)', html.includes('stats-grid'));
+  check('Has 2 <style> tags (critical+ dashboard)', (html.match(/<style>/g)||[]).length >= 2);
+  check('Has critical path CSS (no var)', html.includes('*{margin:0;padding:0;box-sizing:border-box}'));
+  check('No CSS variables in critical path', !html.slice(0, html.indexOf('</style>')).includes('var('));
+  check('Has dashboard CSS with :root vars', html.includes(':root{--primary:'));
+  check('Has sidebar user info', html.includes('sidebarUserName'));
+  check('Has login email field', html.includes('loginEmail'));
+  check('Has login password field', html.includes('loginPassword'));
+  check('Has toggle password', html.includes('togglePassword'));
+  check('Has forgot password link', html.includes('forgotPassword'));
+  check('Has navigation items', html.includes('data-section'));
+  check('Has notification dropdown', html.includes('notifDropdown'));
+  check('Has profile dropdown', html.includes('profileMenu'));
+  check('Has mobile overlay', html.includes('mobileOverlay'));
+
+  var passCount = results.filter(function(r){return r.pass}).length;
+  var failCount = results.filter(function(r){return !r.pass}).length;
+  var summary = document.createElement('div');
+  summary.className = 'summary ' + (failCount === 0 ? 'all-pass' : 'has-fail');
+  summary.textContent = passCount + ' passed, ' + failCount + ' failed out of ' + results.length + ' checks';
+  document.getElementById('results').appendChild(summary);
+
+  if(failCount > 0) {
+    var failDetails = document.createElement('pre');
+    failDetails.textContent = 'FAILED CHECKS:\n' + results.filter(function(r){return !r.pass}).map(function(r){return '  - ' + r.name}).join('\n');
+    document.getElementById('results').appendChild(failDetails);
+  }
+}).catch(function(err){
+  check('Fetch index.html', false);
+  document.getElementById('results').innerHTML += '<div class="summary has-fail">ERROR: Could not load index.html - ' + err.message + '</div>';
+});
+</script>
+</body>
+</html>
